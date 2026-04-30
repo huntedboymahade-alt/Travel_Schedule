@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Destinations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --color-background-page: #1c1c1c;
+    --color-background-primary: #262626;
+    --color-background-secondary: #262626;
+    --color-background-info: #ffffff;
+    --color-background-warning: #332817;
+    --color-border-primary: #777777;
+    --color-border-secondary: #404040;
+    --color-border-tertiary: #333333;
+    --color-border-info: #ffffff;
+    --color-text-primary: #ffffff;
+    --color-text-secondary: #a3a3a3;
+    --color-text-tertiary: #737373;
+    --color-text-info: #171717;
+    --border-radius-md: 6px;
+    --border-radius-lg: 8px;
+  }
+
+  [data-theme="light"] {
+    --color-background-page: #f5f5f5;
+    --color-background-primary: #ffffff;
+    --color-background-secondary: #ffffff;
+    --color-background-info: #000000;
+    --color-background-warning: #fff4e5;
+    --color-border-primary: #888888;
+    --color-border-secondary: #e0e0e0;
+    --color-border-tertiary: #dddddd;
+    --color-border-info: #000000;
+    --color-text-primary: #111111;
+    --color-text-secondary: #555555;
+    --color-text-tertiary: #777777;
+    --color-text-info: #ffffff;
+  }
+
+  body {
+    background-color: var(--color-background-page);
+    color: var(--color-text-primary);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0
+  }
+
+  .container {
+    padding: 1rem 1rem;
+    max-width: 760px;
+    margin: 0 auto;
+  }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+    gap: 8px;
+    margin-bottom: 0.8rem;
+  }
+
+  .stat-card {
+    background: var(--color-background-secondary);
+    border-radius: var(--border-radius-md);
+    padding: 10px 14px
+  }
+
+  .stat-card .label {
+    font-size: 11px;
+    color: var(--color-text-secondary);
+    margin-bottom: 2px;
+  }
+
+  .stat-card .value {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--color-text-primary);
+  }
+
+  .search-bar {
+    margin-bottom: 0.8rem;
+  }
+
+  .search-bar input {
+    width: 100%;
+    background-color: transparent;
+    border: 1px solid var(--color-border-secondary);
+    color: var(--color-text-primary);
+    padding: 10px 12px;
+    border-radius: var(--border-radius-md);
+    font-family: inherit;
+    font-size: 14px;
+  }
+
+  .search-bar input:focus {
+    outline: none;
+    border-color: var(--color-border-primary);
+  }
+
+  .search-bar input::placeholder {
+    color: var(--color-text-tertiary);
+  }
+
+  .section-label {
+    font-size: 9px;
+    font-weight: 400;
+    color: var(--color-text-secondary);
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    margin-top: 14px;
+    margin-bottom: 6px;
+  }
+
+  .filter-row {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    margin-bottom: 4px;
+    -ms-overflow-style: none; /* IE and Edge */
+    scrollbar-width: none; /* Firefox */
+  }
+
+  .filter-row::-webkit-scrollbar {
+    display: none; /* Chrome, Safari and Opera */
+  }
+
+  .filter-btn {
+    flex-shrink: 0;
+    font-size: 13px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--color-border-secondary);
+    background: transparent;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    transition: all .2s ease;
+    user-select: none;
+    font-family: inherit;
+  }
+
+  .filter-btn:hover {
+    color: var(--color-text-primary);
+    border-color: var(--color-border-primary);
+    background: var(--color-background-primary);
+  }
+
+  .filter-btn.active {
+    font-weight: 500;
+  }
+
+  .filter-btn.f-all.active {
+    background: var(--color-background-info);
+    color: var(--color-text-info);
+    border-color: var(--color-border-info);
+  }
+
+  .filter-btn.f-nature.active { background: rgba(99, 153, 34, 0.15); color: #8bc34a; border-color: #639922 }
+  .filter-btn.f-water.active { background: rgba(55, 138, 221, 0.15); color: #64b5f6; border-color: #378ADD }
+  .filter-btn.f-mountain.active { background: rgba(127, 119, 221, 0.15); color: #b39ddb; border-color: #7F77DD }
+  .filter-btn.f-desert.active { background: rgba(186, 117, 23, 0.15); color: #ffb74d; border-color: #BA7517 }
+  .filter-btn.f-island.active { background: rgba(29, 158, 117, 0.15); color: #4db6ac; border-color: #1D9E75 }
+  .filter-btn.f-wildlife.active { background: rgba(216, 90, 48, 0.15); color: #ff8a65; border-color: #D85A30 }
+  .filter-btn.f-culture.active { background: rgba(212, 83, 126, 0.15); color: #f06292; border-color: #D4537E }
+
+  .filter-btn.f-spring.active { background: rgba(99, 153, 34, 0.15); color: #8bc34a; border-color: #639922 }
+  .filter-btn.f-summer.active { background: rgba(239, 159, 39, 0.15); color: #ffb74d; border-color: #EF9F27 }
+  .filter-btn.f-autumn.active { background: rgba(216, 90, 48, 0.15); color: #ff8a65; border-color: #D85A30 }
+  .filter-btn.f-winter.active { background: rgba(55, 138, 221, 0.15); color: #64b5f6; border-color: #378ADD }
+  .filter-btn.f-yearround.active { background: rgba(127, 119, 221, 0.15); color: #b39ddb; border-color: #7F77DD }
+
+  .divider {
+    height: 1px;
+    background: var(--color-border-tertiary);
+    margin: 12px 0;
+  }
+
+  .count-info {
+    font-size: 15px;
+    color: var(--color-text-secondary);
+    margin: 16px 0 20px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 12px
+  }
+
+  .card {
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-lg);
+    padding: 1rem 1.25rem;
+    cursor: pointer;
+    transition: border-color .15s
+  }
+
+  .card:hover {
+    border-color: var(--color-border-secondary)
+  }
+
+  .card.expanded {
+    border-color: var(--color-border-primary)
+  }
+
+  .card-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px
+  }
+
+  .num {
+    font-size: 13px;
+    color: var(--color-text-tertiary);
+    min-width: 22px;
+    padding-top: 2px
+  }
+
+  .card-title-area {
+    flex: 1
+  }
+
+  .place-name {
+    font-size: 17px;
+    font-weight: 500;
+    color: var(--color-text-primary);
+    line-height: 1.3
+  }
+
+  .place-country {
+    font-size: 14px;
+    color: var(--color-text-secondary);
+    margin-top: 2px
+  }
+
+  .badges {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    margin-top: 6px
+  }
+
+  .badge {
+    font-size: 13px;
+    padding: 2px 8px;
+    border-radius: 12px
+  }
+
+  .badge-nature {
+    background: #EAF3DE;
+    color: #3B6D11
+  }
+
+  .badge-water {
+    background: #E6F1FB;
+    color: #185FA5
+  }
+
+  .badge-mountain {
+    background: #EEEDFE;
+    color: #534AB7
+  }
+
+  .badge-desert {
+    background: #FAEEDA;
+    color: #854F0B
+  }
+
+  .badge-island {
+    background: #E1F5EE;
+    color: #0F6E56
+  }
+
+  .badge-wildlife {
+    background: #FAECE7;
+    color: #993C1D
+  }
+
+  .badge-culture {
+    background: #FBEAF0;
+    color: #993556
+  }
+
+  .badge-spring {
+    background: #EAF3DE;
+    color: #27500A
+  }
+
+  .badge-summer {
+    background: #FAEEDA;
+    color: #633806
+  }
+
+  .badge-autumn {
+    background: #FAECE7;
+    color: #712B13
+  }
+
+  .badge-winter {
+    background: #E6F1FB;
+    color: #0C447C
+  }
+
+  .badge-yearround {
+    background: #EEEDFE;
+    color: #3C3489
+  }
+
+  .expand-icon {
+    font-size: 16px;
+    color: var(--color-text-tertiary);
+    padding-top: 2px
+  }
+
+  .details {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 0.5px solid var(--color-border-tertiary);
+    display: none
+  }
+
+  .card.expanded .details {
+    display: block
+  }
+
+  .detail-section {
+    margin-bottom: 10px
+  }
+
+  .detail-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--color-text-secondary);
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    margin-bottom: 4px
+  }
+
+  .detail-text {
+    font-size: 15px;
+    color: var(--color-text-primary);
+    line-height: 1.6
+  }
+
+  .highlights-list {
+    list-style: none
+  }
+
+  .highlights-list li {
+    font-size: 15px;
+    color: var(--color-text-primary);
+    padding: 3px 0 3px 14px;
+    line-height: 1.5;
+    position: relative
+  }
+
+  .highlights-list li::before {
+    content: "·";
+    position: absolute;
+    left: 0;
+    color: var(--color-text-tertiary);
+    font-size: 18px;
+    line-height: 1.3
+  }
+
+  .best-time {
+    display: inline-block;
+    font-size: 14px;
+    padding: 3px 10px;
+    background: var(--color-background-secondary);
+    border-radius: var(--border-radius-md);
+    color: var(--color-text-secondary)
+  }
+
+  .tip-box {
+    background: var(--color-background-warning);
+    border-left: 2px solid #EF9F27;
+    padding: 8px 10px;
+    border-radius: 0 var(--border-radius-md) var(--border-radius-md) 0;
+    margin-top: 4px
+  }
+
+  .tip-box p {
+    font-size: 14px;
+    color: var(--color-text-primary);
+    line-height: 1.5
+  }
+
+  .month-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  
+  .m-tag {
+    font-size: 13px;
+    padding: 3px 8px;
+    background: var(--color-background-primary);
+    border: 1px solid var(--color-border-secondary);
+    border-radius: 4px;
+    color: var(--color-text-secondary);
+    font-family: monospace;
+  }
+
+  .range-filter-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 6px;
+    margin-top: 2px;
+  }
+  
+  .month-select {
+    background-color: var(--color-background-primary);
+    border: 1px solid var(--color-border-secondary);
+    color: var(--color-text-primary);
+    padding: 6px 10px;
+    border-radius: var(--border-radius-md);
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+    cursor: pointer;
+  }
+  
+  .month-select:focus {
+    border-color: var(--color-border-primary);
+  }
+
+  .theme-toggle-btn {
+    background: transparent;
+    border: none;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    padding: 8px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+  .theme-toggle-btn:hover {
+    background: var(--color-background-primary);
+    color: var(--color-text-primary);
+  }
+  .theme-toggle-btn svg {
+    width: 22px;
+    height: 22px;
+    fill: currentColor;
+  }
+
+  .no-results {
+    text-align: center;
+    padding: 3rem;
+    color: var(--color-text-secondary);
+    font-size: 16px
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+    <div>
+      <h1 style="font-size: 26px; font-weight: 600; color: var(--color-text-primary);">Tourist Spot Guideline</h1>
+    </div>
+    <button id="theme-toggle" class="theme-toggle-btn" onclick="toggleTheme()" aria-label="Toggle theme">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2.25a.75.75 0 01.75.75v2.25a.75.75 0 01-1.5 0V3a.75.75 0 01.75-.75zM7.5 12a4.5 4.5 0 119 0 4.5 4.5 0 01-9 0zM18.894 6.166a.75.75 0 00-1.06-1.06l-1.591 1.59a.75.75 0 101.06 1.061l1.591-1.59zM21.75 12a.75.75 0 01-.75.75h-2.25a.75.75 0 010-1.5H21a.75.75 0 01.75.75zM17.834 18.894a.75.75 0 001.06-1.06l-1.59-1.591a.75.75 0 10-1.061 1.06l1.59 1.591zM12 18.75a.75.75 0 01.75.75V21a.75.75 0 01-1.5 0v-2.25a.75.75 0 01.75-.75zM6.166 18.894a.75.75 0 001.06 1.06l1.59-1.591a.75.75 0 10-1.06-1.061l-1.591 1.59zM4.5 12a.75.75 0 01-.75.75H1.5a.75.75 0 010-1.5h2.25a.75.75 0 01.75.75zM6.166 5.106a.75.75 0 00-1.06 1.06l1.591 1.59a.75.75 0 101.06-1.061l-1.59-1.59z" /></svg>
+    </button>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="label">Destinations</div>
+      <div class="value">40</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Countries</div>
+      <div class="value">28</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Continents</div>
+      <div class="value">7</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Categories</div>
+      <div class="value">7</div>
+    </div>
+  </div>
+
+  <div class="divider" style="margin-top: 0;"></div>
+  <div class="section-label">Filter by Month Range</div>
+  <div class="range-filter-row">
+    <select class="month-select" id="start-month" onchange="filterAll()">
+      <option value="any">Start Month</option>
+      <option value="January">January</option>
+      <option value="February">February</option>
+      <option value="March">March</option>
+      <option value="April">April</option>
+      <option value="May">May</option>
+      <option value="June">June</option>
+      <option value="July">July</option>
+      <option value="August">August</option>
+      <option value="September">September</option>
+      <option value="October">October</option>
+      <option value="November">November</option>
+      <option value="December">December</option>
+    </select>
+    <span style="color:var(--color-text-secondary); font-size: 15px">to</span>
+    <select class="month-select" id="end-month" onchange="filterAll()">
+      <option value="any">End Month</option>
+      <option value="January">January</option>
+      <option value="February">February</option>
+      <option value="March">March</option>
+      <option value="April">April</option>
+      <option value="May">May</option>
+      <option value="June">June</option>
+      <option value="July">July</option>
+      <option value="August">August</option>
+      <option value="September">September</option>
+      <option value="October">October</option>
+      <option value="November">November</option>
+      <option value="December">December</option>
+    </select>
+    <button class="filter-btn" onclick="resetMonthFilter()">Reset</button>
+
+    <div class="search-bar" style="margin-bottom: 0; margin-left: auto; flex: 1 1 200px; max-width: 250px;">
+      <input type="text" id="search" placeholder="Search destinations, countries…" oninput="filterAll()">
+    </div>
+  </div>
+
+  <div class="divider"></div>
+  <div class="section-label">Filter by type</div>
+  <div class="filter-row">
+    <button class="filter-btn f-all active" id="type-all" onclick="setFilter('type','all',this)">All types</button>
+    <button class="filter-btn f-nature" onclick="setFilter('type','nature',this)">Nature</button>
+    <button class="filter-btn f-water" onclick="setFilter('type','water',this)">Water</button>
+    <button class="filter-btn f-mountain" onclick="setFilter('type','mountain',this)">Mountain</button>
+    <button class="filter-btn f-desert" onclick="setFilter('type','desert',this)">Desert</button>
+    <button class="filter-btn f-island" onclick="setFilter('type','island',this)">Island</button>
+    <button class="filter-btn f-wildlife" onclick="setFilter('type','wildlife',this)">Wildlife</button>
+    <button class="filter-btn f-culture" onclick="setFilter('type','culture',this)">Culture</button>
+  </div>
+
+  <div class="divider"></div>
+  <div class="section-label">Filter by best time to visit</div>
+  <div class="filter-row">
+    <button class="filter-btn f-all active" id="season-all" onclick="setFilter('season','all',this)">All
+      seasons</button>
+    <button class="filter-btn f-spring" onclick="setFilter('season','spring',this)">Spring (Mar–May)</button>
+    <button class="filter-btn f-summer" onclick="setFilter('season','summer',this)">Summer (Jun–Aug)</button>
+    <button class="filter-btn f-autumn" onclick="setFilter('season','autumn',this)">Autumn (Sep–Nov)</button>
+    <button class="filter-btn f-winter" onclick="setFilter('season','winter',this)">Winter (Dec–Feb)</button>
+    <button class="filter-btn f-yearround" onclick="setFilter('season','yearround',this)">Year-round</button>
+  </div>
+
+
+
+  <div class="count-info" id="count-info">Showing 40 of 40 destinations. Click any card to expand.</div>
+  <div class="grid" id="grid"></div>
+  <div class="no-results" id="no-results" style="display:none">No destinations match your filters.</div>
+</div>
+
+<script>
+  const destinations = [
+    { id: 1, name: "Machu Picchu", country: "Peru", region: "South America", tags: ["mountain", "culture", "nature"], seasons: ["spring", "autumn"], bestTime: "May–September (dry season)", description: "15th-century Inca citadel at 2,430m in the Andes — a UNESCO World Heritage Site and one of the world's greatest archaeological wonders.", highlights: ["Sun Gate (Inti Punku) panorama at sunrise", "Temple of the Sun and Intihuatana stone", "Classic Inca Trail 4-day trek", "Llamas roaming freely among ruins", "Huayna Picchu peak climb (lottery required)"], tip: "Book Huayna Picchu climb permits months in advance. Arrive at Aguas Calientes the night before for an early bus." },
+    { id: 2, name: "Banff National Park", country: "Canada", region: "North America", tags: ["mountain", "nature", "water"], seasons: ["summer", "winter"], bestTime: "June–August (summer) or Dec–Feb (skiing)", description: "Canada's oldest national park with turquoise glacial lakes, dramatic Rocky Mountain peaks, and abundant wildlife across 6,641 km².", highlights: ["Moraine Lake and Valley of Ten Peaks", "Banff town and Sulphur Mountain gondola", "Icefields Parkway scenic drive", "Bear and wolf sightings", "Johnston Canyon ice walk in winter"], tip: "Moraine Lake road requires a shuttle reservation — don't try to drive there without one." },
+    { id: 3, name: "Lake Louise", country: "Canada", region: "North America", tags: ["mountain", "water", "nature"], seasons: ["summer", "winter"], bestTime: "June–September (warm) or Dec–Feb (skiing)", description: "An iconic emerald glacial lake beneath Victoria Glacier, surrounded by the Canadian Rockies — arguably the most photographed lake in the world.", highlights: ["Canoeing on the turquoise lake", "Plain of Six Glaciers Tea House hike", "Fairview Lookout aerial lake views", "Lake Agnes trail and teahouse", "World Cup ski races in winter"], tip: "The lakefront is extremely crowded midday — arrive before 8am or after 5pm for photos." },
+    { id: 4, name: "Torres del Paine", country: "Chile", region: "South America", tags: ["mountain", "nature", "water"], seasons: ["summer"], bestTime: "November–March (Patagonian summer)", description: "A Patagonian national park famed for jagged granite towers, glaciers, and turquoise lakes in one of the world's last true wildernesses.", highlights: ["The iconic Torres at sunrise", "W Circuit or O Circuit multi-day trek", "Grey Glacier kayaking", "Guanacos and Andean condors", "Mirador Britanico viewpoint"], tip: "Book huts along the W Circuit a year ahead. Weather changes rapidly — always pack waterproofs and layers." },
+    { id: 5, name: "Patagonia", country: "Argentina", region: "South America", tags: ["nature", "mountain", "wildlife"], seasons: ["spring", "summer", "autumn"], bestTime: "October–April", description: "A vast untamed region of glaciers, steppes, and Andean peaks — home to Perito Moreno Glacier and some of the planet's most remote landscapes.", highlights: ["Perito Moreno Glacier calving spectacle", "Fitz Roy massif near El Chaltén", "Penguin colonies at Punta Tombo", "Whale watching at Valdés Peninsula", "Los Glaciares National Park trekking"], tip: "El Chaltén is the trekking capital and entry is free. Combine with Torres del Paine for the ultimate trip." },
+    { id: 6, name: "Grand Canyon", country: "USA", region: "North America", tags: ["nature", "desert"], seasons: ["spring", "autumn"], bestTime: "March–May or September–November", description: "One of Earth's greatest geological wonders — 277 miles long, over a mile deep, carved by the Colorado River.", highlights: ["South Rim sunrise at Mather Point", "Bright Angel Trail descent hike", "Colorado River rafting", "Skywalk glass bridge (West Rim)", "Helicopter tours for aerial perspective"], tip: "Never hike to the bottom and back in one day in summer — heat exhaustion is deadly. Book Phantom Ranch months ahead." },
+    { id: 7, name: "Yosemite National Park", country: "USA", region: "North America", tags: ["mountain", "nature", "water"], seasons: ["spring", "autumn"], bestTime: "April–June (waterfalls peak) or Sep–Oct", description: "A Sierra Nevada masterpiece of sheer granite cliffs, ancient sequoias, and thundering waterfalls that inspired John Muir.", highlights: ["El Capitan and Half Dome iconic views", "Yosemite Falls (North America's tallest)", "Tunnel View panorama", "Mariposa Grove giant sequoias", "World-renowned rock climbing"], tip: "Timed entry reservations required May–September. Half Dome cables permit is a lottery — apply in spring." },
+    { id: 8, name: "Yellowstone National Park", country: "USA", region: "North America", tags: ["nature", "wildlife"], seasons: ["summer", "spring"], bestTime: "June–August or Apr–May (wildlife)", description: "The world's first national park, sitting atop a supervolcano with more geysers and hot springs than anywhere else on Earth.", highlights: ["Old Faithful geyser eruptions", "Grand Prismatic Spring rainbow colors", "Lamar Valley wolf and bison watching", "Mammoth Hot Springs terraces", "Yellowstone Lake and canyon falls"], tip: "Arrive at Grand Prismatic at dawn for fog-free colors. The Mammoth–Cooke City road stays open year-round." },
+    { id: 9, name: "Glacier National Park", country: "USA", region: "North America", tags: ["mountain", "nature", "water"], seasons: ["summer"], bestTime: "July–August (Going-to-the-Sun Road fully open)", description: "Called the 'Crown of the Continent' — 700+ lakes, 130+ named peaks, and retreating glaciers in Montana.", highlights: ["Going-to-the-Sun Road scenic drive", "Grinnell Glacier hike", "Hidden Lake Overlook trail", "Wildlife: grizzlies, mountain goats, moose", "Two Medicine and Many Glacier areas"], tip: "Vehicle reservations required for Going-to-the-Sun Road in peak season. Buy early — they sell out fast." },
+    { id: 10, name: "Antelope Canyon", country: "USA", region: "North America", tags: ["desert", "nature"], seasons: ["spring", "summer", "autumn"], bestTime: "March–September (best light beams)", description: "A breathtaking slot canyon in Navajo land, Arizona — famous for flowing sandstone waves and mystical light beams piercing the narrow crevices.", highlights: ["Light beams at solar noon (Upper Canyon)", "Smooth sculpted orange sandstone walls", "Photography specialist tours", "Upper and Lower Canyon distinct experiences", "Horseshoe Bend nearby"], tip: "Upper Canyon is more dramatic for photos; Lower Canyon is less crowded. Tours must be booked with Navajo guides." },
+    { id: 11, name: "Niagara Falls", country: "USA/Canada", region: "North America", tags: ["water", "nature"], seasons: ["summer", "spring", "autumn"], bestTime: "May–September (warmest, full flow)", description: "A group of three iconic waterfalls at the southern end of Niagara Gorge, spanning the border between Ontario in Canada and New York in the USA.", highlights: ["Maid of the Mist boat tour", "Journey Behind the Falls", "Cave of the Winds", "Illumination and fireworks at night", "Skylon Tower panoramic views"], tip: "The Canadian side offers the best panoramic views of all three falls. Remember your passport if you want to cross the border." },
+    { id: 12, name: "Iguazu Falls", country: "Argentina/Brazil", region: "South America", tags: ["water", "nature", "wildlife"], seasons: ["autumn", "winter"], bestTime: "August–November (good flow, fewer crowds)", description: "The world's largest waterfall system — 275 individual falls spanning nearly 3km, UNESCO World Heritage Site on both sides.", highlights: ["Devil's Throat walkway", "Brazilian side panoramic viewpoints", "Boat ride under the falls", "Toucan and coati wildlife", "Iguazú National Park jungle trails"], tip: "Visit both sides: Argentina gives access, Brazil gives the best panorama. Allow 2 days minimum." },
+    { id: 13, name: "Victoria Falls", country: "Zambia/Zimbabwe", region: "Africa", tags: ["water", "nature", "wildlife"], seasons: ["spring", "autumn"], bestTime: "Feb–May (full flow) or Aug–Dec (Devil's Pool)", description: "'Mosi-oa-Tunya' (The Smoke That Thunders) — the world's largest curtain of falling water, 1.7km wide and 108m tall.", highlights: ["Devil's Pool natural infinity pool", "Helicopter 'Flight of Angels'", "White-water rafting on the Zambezi", "Knife Edge Bridge spray walk", "Sunset cruise on the Zambezi"], tip: "Zimbabwe side has better rainforest walks; Zambia side has Devil's Pool. Both sides are worth visiting." },
+    { id: 14, name: "Bora Bora", country: "French Polynesia", region: "Pacific", tags: ["island", "water"], seasons: ["summer", "spring"], bestTime: "May–October (dry season)", description: "The 'Pearl of the Pacific' — a volcanic island with a crystal lagoon and barrier reef, famous for overwater bungalows and electric-blue waters.", highlights: ["Overwater bungalow sunrise", "Lagoon snorkeling with rays and reef sharks", "Mount Otemanu hiking or 4x4 tour", "Coral garden snorkeling", "Sunset boat tour of the lagoon"], tip: "Rooms are extremely expensive. Book overwater bungalows 6+ months ahead and look for package deals." },
+    { id: 15, name: "Havasu Falls", country: "USA", region: "North America", tags: ["water", "nature", "desert"], seasons: ["spring", "autumn"], bestTime: "April–June or September–October", description: "A stunning turquoise waterfall deep within the Grand Canyon on Havasupai tribal land — one of America's most remote natural wonders.", highlights: ["Havasu Falls iconic blue-green plunge pool", "Mooney Falls 50m rappel descent", "Beaver Falls downstream", "Campground beneath the falls", "10-mile hike into Supai Village"], tip: "Permits open in February and sell out within minutes. Set an alarm for the exact opening time." },
+    { id: 16, name: "Big Sur", country: "USA", region: "North America", tags: ["nature", "water"], seasons: ["spring", "summer", "autumn"], bestTime: "April–October", description: "A dramatic 90-mile California coastline where the Santa Lucia Mountains plunge into the Pacific — rugged, wild, and endlessly scenic.", highlights: ["Bixby Creek Bridge viewpoint", "McWay Falls dropping to the beach", "Point Lobos State Reserve tide pools", "Pfeiffer Big Sur State Park redwoods", "Julia Pfeiffer Burns State Park sunsets"], tip: "Highway 1 closures from landslides are common — check Caltrans before driving." },
+    { id: 17, name: "Tulum Coast", country: "Mexico", region: "North America", tags: ["culture", "water", "island"], seasons: ["winter", "spring"], bestTime: "December–April (dry season)", description: "A Caribbean coastline blending Mayan ruins perched above azure waters with cenote swimming holes and a boho beach town.", highlights: ["Tulum ruins overlooking the Caribbean", "Cenote swimming (Gran Cenote, Dos Ojos)", "Sian Ka'an Biosphere Reserve boat tour", "Beach clubs and jungle eco-hotels", "Cobá ancient pyramid climb"], tip: "Cenotes are best visited early morning. Dos Ojos is ideal for snorkeling; Gran Cenote for swimming." },
+    { id: 18, name: "Great Blue Hole", country: "Belize", region: "North America", tags: ["water", "island"], seasons: ["spring", "summer"], bestTime: "April–June (best visibility)", description: "A UNESCO World Heritage marine sinkhole — 300m across, 125m deep — filled with stalactites and sharks, a top dive site worldwide.", highlights: ["World-class scuba diving into the blue hole", "Caribbean reef sharks at 40m depth", "Stalactites formed during ice ages", "Half Moon Caye snorkeling nearby", "Lighthouse Reef atoll exploration"], tip: "Only for experienced divers — minimum Advanced Open Water certification required." },
+    { id: 19, name: "Galápagos Islands", country: "Ecuador", region: "South America", tags: ["island", "wildlife", "nature"], seasons: ["summer", "winter"], bestTime: "June–December (wildlife) or Jan–May (warm water)", description: "Darwin's living laboratory — a volcanic archipelago where fearless wildlife evolved in isolation, offering the world's most intimate wildlife encounters.", highlights: ["Giant tortoises in the wild", "Blue-footed booby courtship dances", "Marine iguanas swimming", "Sea lions playing with snorkelers", "Waved albatross colony on Española"], tip: "Entry fee is $200. Licensed naturalist guides are required. Book a cruise 6+ months ahead." },
+    { id: 20, name: "Salar de Uyuni", country: "Bolivia", region: "South America", tags: ["desert", "nature"], seasons: ["winter", "spring"], bestTime: "Nov–Apr (reflections) or May–Oct (hexagon patterns)", description: "The world's largest salt flat at 10,582 km² — a perfect mirror during rainy season and an endless white expanse in the dry.", highlights: ["Perfect sky reflections in rainy season", "Cactus Island (Incahuasi) in the centre", "Sunrise and sunset color spectacle", "Salt hotel and salt sculptures", "Coloured lagoons and flamingos nearby"], tip: "Hire a 4x4 tour for 3 days to also see the coloured lagoons and geysers near the Chilean border." },
+    { id: 21, name: "Swiss Alps", country: "Switzerland", region: "Europe", tags: ["mountain", "nature"], seasons: ["summer", "winter"], bestTime: "June–September (hiking) or Dec–Mar (skiing)", description: "The iconic alpine heartland of Europe — snow-capped peaks, flower meadows, and chocolate-box villages stretching across Switzerland.", highlights: ["Jungfraujoch 'Top of Europe' rail journey", "Interlaken base for adventure sports", "Grindelwald glacier hiking", "Zermatt car-free mountain village", "Bernese Oberland panoramic views"], tip: "The Swiss Travel Pass covers most trains and cable cars. Book Jungfraujoch in advance." },
+    { id: 22, name: "Matterhorn", country: "Switzerland", region: "Europe", tags: ["mountain", "nature"], seasons: ["summer", "winter"], bestTime: "July–September (hiking) or Dec–Mar (skiing)", description: "The most iconic Alpine peak — a near-perfect pyramid rising to 4,478m above Zermatt, one of the most photographed mountains on Earth.", highlights: ["Gornergrat cogwheel railway view", "Schwarzsee sunrise Matterhorn glow", "Matterhorn Museum in Zermatt", "5 Seenweg (5 Lakes Walk) trail", "Glacier Paradise cable car (highest in Alps)"], tip: "Zermatt is car-free — take the electric train from Täsch. Book the Glacier Paradise early." },
+    { id: 23, name: "Dolomites", country: "Italy", region: "Europe", tags: ["mountain", "nature"], seasons: ["summer", "winter"], bestTime: "June–September (hiking) or Jan–Mar (skiing)", description: "A UNESCO World Heritage mountain range in northeast Italy — dramatically vertical pink-tinged limestone towers above green valleys.", highlights: ["Tre Cime di Lavaredo iconic loop", "Alpe di Siusi meadows", "Cortina d'Ampezzo ski resort", "Enrosadira pink alpenglow at sunset", "Via ferrata climbing routes"], tip: "Tre Cime road access requires a paid permit in summer. The 10km loop is accessible to most hikers." },
+    { id: 24, name: "Amalfi Coast", country: "Italy", region: "Europe", tags: ["culture", "water", "nature"], seasons: ["spring", "autumn"], bestTime: "May–June or September–October", description: "A UNESCO-listed 50km stretch of vertiginous Italian coastline — pastel villages cling to cliffs above impossibly blue Mediterranean waters.", highlights: ["Positano cliffside village views", "Path of the Gods coastal hiking trail", "Ravello gardens and music festival", "Limoncello tasting and lemon groves", "Ferry-hopping between villages"], tip: "July–August is extremely crowded and expensive. Boats and ferries are often more efficient than driving." },
+    { id: 25, name: "Plitvice Lakes", country: "Croatia", region: "Europe", tags: ["water", "nature"], seasons: ["spring", "autumn"], bestTime: "April–May or September–October", description: "16 terraced crystalline lakes connected by waterfalls in a UNESCO World Heritage park — among Europe's most otherworldly landscapes.", highlights: ["Veliki Slap (tallest Croatian waterfall)", "Boardwalk over turquoise lake surfaces", "Boat rides on the deepest lakes", "Caves behind the cascades", "Wildlife: bears, lynx, wolves in the forest"], tip: "Timed tickets must be pre-booked online. Go anti-clockwise to avoid crowds. Mornings are best for photos." },
+    { id: 26, name: "Norwegian Fjords", country: "Norway", region: "Europe", tags: ["water", "mountain", "nature"], seasons: ["summer", "winter"], bestTime: "May–September (fjords) or Nov–Feb (Northern Lights)", description: "UNESCO-listed Geirangerfjord and Nærøyfjord — narrow arms of the sea carved by glaciers, flanked by near-vertical cliffs and waterfalls.", highlights: ["Geirangerfjord Seven Sisters waterfall", "Nærøyfjord (world's narrowest fjord)", "Flåm Railway scenic mountain train", "Preikestolen (Pulpit Rock) hike", "Northern Lights viewing in winter"], tip: "Take the Nærøyfjord boat from Gudvangen to Flåm for the most dramatic views." },
+    { id: 27, name: "Iceland Ring Road", country: "Iceland", region: "Europe", tags: ["nature", "water", "mountain"], seasons: ["summer", "winter"], bestTime: "Jun–Aug (midnight sun) or Sep–Mar (Northern Lights)", description: "Route 1 circles the entire island in ~1,332km — linking volcanoes, geysers, waterfalls, black sand beaches, and glacier lagoons.", highlights: ["Skógafoss and Seljalandsfoss waterfalls", "Jökulsárlón glacier lagoon diamond beach", "Geysir hot spring area", "Vatnajökull glacier hike", "Northern Lights above the lava fields"], tip: "Allow 10–14 days minimum. F-roads require 4WD. Rental cars are expensive — book months ahead." },
+    { id: 28, name: "Isle of Skye", country: "Scotland, UK", region: "Europe", tags: ["mountain", "nature", "culture"], seasons: ["spring", "summer", "autumn"], bestTime: "May–September", description: "A mystical Hebridean island of jagged peaks, fairy pools, dramatic sea stacks, and ancient castles draped in Atlantic mist.", highlights: ["Fairy Pools crystal-clear swimming", "Quiraing otherworldly rock formations", "Neist Point lighthouse sunset", "Old Man of Storr iconic pinnacle", "Eilean Donan Castle"], tip: "Roads are single-track — use passing places and drive slowly. Book accommodation months ahead." },
+    { id: 29, name: "Santorini", country: "Greece", region: "Europe", tags: ["culture", "water", "island"], seasons: ["spring", "autumn"], bestTime: "April–June or September–October", description: "A crescent-shaped volcanic caldera island — whitewashed villages with blue domes perched above cliffs and blood-red sunsets.", highlights: ["Oia village sunset (world-famous)", "Akrotiri Bronze Age archaeological site", "Black sand Red Beach", "Caldera sailing and hot springs", "Wine tasting of Assyrtiko varieties"], tip: "Oia gets mobbed at sunset. Walk to the Byzantine castle ruin for a spot without the crowds." },
+    { id: 30, name: "Hallstatt", country: "Austria", region: "Europe", tags: ["culture", "water", "mountain"], seasons: ["spring", "summer", "autumn", "winter"], bestTime: "May–October or Dec–Jan (snow)", description: "A picturesque lakeside village of 800 people in the Austrian Alps — one of Europe's oldest settlements, a UNESCO World Heritage Site.", highlights: ["Classic lakeside village photo viewpoint", "Salt mine (world's oldest) tour", "Dachstein glacier and 5 Fingers viewing platform", "Hallstatt Museum prehistoric findings", "Row boat on the Hallstätter See"], tip: "Day-trippers arrive by 10am. Stay overnight for magical evening light when tour groups have left." },
+    { id: 31, name: "Prague", country: "Czech Republic", region: "Europe", tags: ["culture"], seasons: ["spring", "autumn"], bestTime: "April–May or September–October", description: "The 'City of a Hundred Spires' — a remarkably preserved medieval city with Baroque churches, Gothic cathedrals, and vibrant café culture.", highlights: ["Prague Castle complex (largest ancient castle)", "Charles Bridge at dawn", "Old Town Square astronomical clock", "Wenceslas Square and Velvet Revolution history", "Traditional Czech beer halls"], tip: "Most sights are walkable. Go to Charles Bridge at sunrise for golden light and no people." },
+    { id: 32, name: "Sahara Desert", country: "North Africa", region: "Africa", tags: ["desert", "culture", "wildlife"], seasons: ["autumn", "winter", "spring"], bestTime: "October–April (avoid peak heat)", description: "The world's largest hot desert spanning 11 countries — rolling orange dunes, ancient trade routes, Tuareg nomads, and infinite starry skies.", highlights: ["Erg Chebbi or Erg Chigaga dune sea (Morocco)", "Camel trek into the dunes", "Saharan sunrise and sunset", "Merzouga village stargazing", "Berber camp overnight under the stars"], tip: "Morocco's Merzouga is the easiest access point. Stay at least one night in a camp — the sunrise is unforgettable." },
+    { id: 33, name: "Namib Desert", country: "Namibia", region: "Africa", tags: ["desert", "nature", "wildlife"], seasons: ["autumn", "winter", "spring"], bestTime: "May–October (cooler and drier)", description: "The world's oldest desert (55 million years) stretching along the Atlantic coast — home to the world's tallest sand dunes and ghost town Kolmanskop.", highlights: ["Sossusvlei red dunes (Dune 45, Big Daddy)", "Deadvlei white pan with dead camel thorns", "Kolmanskop diamond ghost town", "Swakopmund coastal desert town", "Etosha National Park nearby"], tip: "Enter Sossusvlei at gate opening (sunrise) for the best light. Big Daddy is the more adventurous climb." },
+    { id: 34, name: "Serengeti", country: "Tanzania", region: "Africa", tags: ["wildlife", "nature"], seasons: ["summer", "autumn"], bestTime: "June–October (dry season, migration)", description: "The world's greatest wildlife spectacle — 30,000 km² of savanna hosting the largest mammal migration on Earth and the highest lion density in Africa.", highlights: ["Great Wildebeest Migration (July–October)", "Ngorongoro Crater 'Africa's Eden'", "Big Five: lion, leopard, elephant, buffalo, rhino", "Hot air balloon safari at dawn", "Maasai cultural village visits"], tip: "River crossings happen July–August at the Mara River. Position with a guide who knows the crossing points." },
+    { id: 35, name: "Ha Long Bay", country: "Vietnam", region: "Asia", tags: ["water", "island", "nature"], seasons: ["spring", "autumn"], bestTime: "March–May or September–November", description: "A UNESCO World Heritage Site of 1,600+ limestone karst islands rising from emerald waters in the Gulf of Tonkin — mythological and mystical.", highlights: ["Overnight junk boat cruise", "Kayaking through cave arches", "Sung Sot (Surprise) Cave", "Floating fishing villages", "Lan Ha Bay (quieter alternative)"], tip: "Opt for a 2-night cruise to reach quieter areas. Avoid December–February (misty and cold)." },
+    { id: 36, name: "Bali", country: "Indonesia", region: "Asia", tags: ["culture", "island", "nature"], seasons: ["spring", "summer", "autumn"], bestTime: "April–October (dry season)", description: "The 'Island of the Gods' — a volcanic island of terraced rice fields, ancient Hindu temples, surf beaches, and one of Asia's richest cultural traditions.", highlights: ["Tegalalang rice terrace sunrise", "Uluwatu Temple clifftop Kecak fire dance", "Ubud Monkey Forest and art scene", "Mount Batur volcano sunrise hike", "Seminyak and Canggu beach culture"], tip: "Rent a scooter with a local guide for Ubud area temples. Avoid July–August — it's peak season and very crowded." },
+    { id: 37, name: "Palawan", country: "Philippines", region: "Asia", tags: ["island", "water", "nature"], seasons: ["winter", "spring"], bestTime: "December–May (dry season)", description: "Consistently voted the world's best island — limestone cliffs, secret lagoons, pristine reefs, and the world's longest underground river.", highlights: ["Puerto Princesa Underground River (UNESCO)", "El Nido island hopping — Secret Lagoon, Big Lagoon", "Coron shipwreck diving", "Tubbataha Reef (live-aboard diving)", "Pristine white sand beaches"], tip: "El Nido tours A, B, C, D cover different islands — do at least A and C. June–November bring typhoon risk." },
+    { id: 38, name: "Maldives", country: "Maldives", region: "Asia", tags: ["island", "water"], seasons: ["winter", "spring"], bestTime: "November–April (dry season)", description: "A coral archipelago of 1,200 islands — the world's flattest nation, renowned for turquoise lagoons and extraordinary marine biodiversity.", highlights: ["Overwater villa sunrise above the lagoon", "Bioluminescent beach at night", "Whale shark snorkeling (South Ari Atoll)", "Manta ray diving at Hanifaru Bay", "Underwater restaurant dining"], tip: "Seaplane transfers are essential but expensive. Male atoll resorts are cheaper with a short speedboat ride." },
+    { id: 39, name: "Milford Sound", country: "New Zealand", region: "Oceania", tags: ["water", "mountain", "nature"], seasons: ["spring", "summer", "autumn"], bestTime: "October–April (Milford Track)", description: "Rudyard Kipling called it the 'eighth wonder of the world' — a fjord of sheer 1,200m cliff faces, seal colonies, and thundering waterfalls.", highlights: ["Mitre Peak iconic reflection", "Cruise through the fjord to the Tasman Sea", "Kayaking at the base of the waterfalls", "Underwater Observatory (unique marine life)", "Milford Track (world's finest walk — 4 days)"], tip: "Rain is frequent but beautiful here — waterfalls multiply after rain. Book Milford Track hut passes far in advance." },
+    { id: 40, name: "Komodo National Park", country: "Indonesia", region: "Asia", tags: ["wildlife", "island", "nature"], seasons: ["spring", "summer", "autumn"], bestTime: "April–December (dry season)", description: "A UNESCO World Heritage archipelago — the only wild habitat of the Komodo dragon, plus pink beaches and world-class diving.", highlights: ["Komodo dragon trekking with rangers", "Pink Beach (one of only 7 in the world)", "Manta ray snorkeling at Manta Point", "Castle Rock and Crystal Rock dive sites", "Padar Island panoramic hike"], tip: "Komodo dragons are dangerous — always stay with your guide. April–June is ideal for both diving and trekking." }
+  ];
+
+  const monthMappings = {
+    1: ["May", "June", "July", "August", "September"],
+    2: ["June", "July", "August", "September"],
+    3: ["June", "July", "August", "September", "December", "January", "February", "March"],
+    4: ["November", "December", "January", "February", "March"],
+    5: ["November", "December", "January", "February", "March"],
+    6: ["March", "April", "May", "September", "October", "November"],
+    7: ["April", "May", "June"],
+    8: ["May", "June", "July", "August", "September"],
+    9: ["June", "July", "August", "September"],
+    10: ["March", "April", "May", "June", "July", "August", "September", "October"],
+    11: ["June", "July", "August"],
+    12: ["March", "April", "May"],
+    13: ["February", "March", "April", "May"],
+    14: ["May", "June", "July", "August", "September", "October"],
+    15: ["March", "April", "May"],
+    16: ["April", "May", "June", "July", "August", "September", "October"],
+    17: ["November", "December", "January", "February", "March", "April"],
+    18: ["April", "May", "June"],
+    19: ["December", "January", "February", "March", "April", "May"],
+    20: ["January", "February", "March"],
+    21: ["June", "July", "August", "September"],
+    22: ["July", "August", "September"],
+    23: ["June", "July", "August", "September"],
+    24: ["April", "May", "June"],
+    25: ["May", "June", "July", "August", "September"],
+    26: ["June", "July", "August"],
+    27: ["June", "July", "August", "September"],
+    28: ["May", "June", "July", "August", "September"],
+    29: ["May", "June", "July", "August", "September", "October"],
+    30: ["April", "May", "June", "July", "August", "September", "October"],
+    31: ["April", "May", "June", "July", "August", "September", "October"],
+    32: ["October", "November", "December", "January", "February", "March", "April"],
+    33: ["May", "June", "July", "August", "September", "October"],
+    34: ["June", "July", "August", "September", "October"],
+    35: ["October", "November", "December", "January", "February", "March", "April"],
+    36: ["April", "May", "June", "July", "August", "September", "October"],
+    37: ["November", "December", "January", "February", "March", "April", "May"],
+    38: ["November", "December", "January", "February", "March", "April"],
+    39: ["November", "December", "January", "February", "March", "April"],
+    40: ["April", "May", "June", "July", "August", "September", "October", "November", "December"]
+  };
+
+
+  destinations.forEach(d => {
+    if (monthMappings[d.id]) {
+      d.bestMonths = monthMappings[d.id];
+    }
+  });
+
+  const seasonLabels = { spring: "Spring (Mar–May)", summer: "Summer (Jun–Aug)", autumn: "Autumn (Sep–Nov)", winter: "Winter (Dec–Feb)", yearround: "Year-round" };
+  let activeType = 'all', activeSeason = 'all';
+
+  function setFilter(dim, val, btn) {
+    if (dim === 'type') {
+      activeType = val;
+    } else {
+      activeSeason = val;
+    }
+
+    const row = btn.closest('.filter-row');
+    if (row) {
+      row.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    }
+    btn.classList.add('active');
+
+    filterAll();
+  }
+
+  function resetMonthFilter() {
+    document.getElementById('start-month').value = 'any';
+    document.getElementById('end-month').value = 'any';
+    filterAll();
+  }
+
+  function filterAll() {
+    const q = document.getElementById('search').value.toLowerCase();
+    let startM = document.getElementById('start-month').value;
+    let endM = document.getElementById('end-month').value;
+
+    if (startM !== 'any' && endM === 'any') {
+      endM = startM;
+    } else if (startM === 'any' && endM !== 'any') {
+      startM = endM;
+    }
+
+    let selectedMonths = [];
+    if (startM !== 'any' && endM !== 'any') {
+      const allMonthsList = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+      let sIdx = allMonthsList.indexOf(startM);
+      let eIdx = allMonthsList.indexOf(endM);
+      
+      if (sIdx <= eIdx) {
+        selectedMonths = allMonthsList.slice(sIdx, eIdx + 1);
+      } else {
+        selectedMonths = allMonthsList.slice(sIdx).concat(allMonthsList.slice(0, eIdx + 1));
+      }
+    }
+
+    const filtered = destinations.filter(d => {
+      const matchType = activeType === 'all' || d.tags.includes(activeType);
+      const matchSeason = activeSeason === 'all' || d.seasons.includes(activeSeason);
+      const matchSearch = !q || d.name.toLowerCase().includes(q) || d.country.toLowerCase().includes(q) || d.description.toLowerCase().includes(q);
+      
+      let matchMonth = true;
+      if (selectedMonths.length > 0) {
+        if (d.bestMonths && d.bestMonths.length > 0) {
+          matchMonth = selectedMonths.some(m => d.bestMonths.includes(m));
+        } else {
+          matchMonth = false;
+        }
+      }
+
+      return matchType && matchSeason && matchSearch && matchMonth;
+    });
+    renderGrid(filtered);
+  }
+
+  function renderGrid(items) {
+    const grid = document.getElementById('grid');
+    const noRes = document.getElementById('no-results');
+    const info = document.getElementById('count-info');
+    if (items.length === 0) { grid.innerHTML = ''; noRes.style.display = 'block'; info.textContent = 'No destinations found.'; return; }
+    noRes.style.display = 'none';
+    info.textContent = `Showing ${items.length} of ${destinations.length} destinations. Click any card to expand.`;
+    grid.innerHTML = items.map(d => {
+      const typeBadges = d.tags.map(t => `<span class="badge badge-${t}">${t}</span>`).join('');
+      const seasonBadges = d.seasons.map(s => `<span class="badge badge-${s}">${seasonLabels[s]}</span>`).join('');
+      const hl = d.highlights.map(h => `<li>${h}</li>`).join('');
+      
+      let monthTags = '';
+      if (d.bestMonths && d.bestMonths.length > 0) {
+        const allMonthsList = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        let blocks = [];
+        let currentBlock = [d.bestMonths[0]];
+        for (let i = 1; i < d.bestMonths.length; i++) {
+          let prevMonth = d.bestMonths[i-1];
+          let currMonth = d.bestMonths[i];
+          let prevIdx = allMonthsList.indexOf(prevMonth);
+          let currIdx = allMonthsList.indexOf(currMonth);
+          if ((prevIdx + 1) % 12 === currIdx) {
+            currentBlock.push(currMonth);
+          } else {
+            blocks.push(currentBlock);
+            currentBlock = [currMonth];
+          }
+        }
+        blocks.push(currentBlock);
+
+        monthTags = blocks.map(block => {
+          return block.map((m, idx) => `<span class="m-tag">${m} ${idx + 1}-${block.length}</span>`).join('');
+        }).join('');
+      }
+      const monthsSection = monthTags ? `<div class="detail-section"><div class="detail-label">Detailed Date Ranges</div><div class="month-tags">${monthTags}</div></div>` : '';
+
+      return `<div class="card" id="card-${d.id}" onclick="toggleCard(${d.id})">
+      <div class="card-header">
+        <span class="num">${String(d.id).padStart(2, '0')}</span>
+        <div class="card-title-area">
+          <div class="place-name">${d.name}</div>
+          <div class="place-country">${d.country}</div>
+          <div class="badges">${typeBadges}${seasonBadges}</div>
+        </div>
+        <span class="expand-icon" id="icon-${d.id}">+</span>
+      </div>
+      <div class="details" id="details-${d.id}">
+        <div class="detail-section"><div class="detail-label">Overview</div><div class="detail-text">${d.description}</div></div>
+        <div class="detail-section"><div class="detail-label">Key highlights</div><ul class="highlights-list">${hl}</ul></div>
+        <div class="detail-section"><div class="detail-label">Best time to visit</div><span class="best-time">${d.bestTime}</span></div>
+        ${monthsSection}
+        <div class="detail-section"><div class="detail-label">Insider tip</div><div class="tip-box"><p>${d.tip}</p></div></div>
+      </div>
+    </div>`;
+    }).join('');
+  }
+
+  function toggleCard(id) {
+    const card = document.getElementById('card-' + id);
+    const icon = document.getElementById('icon-' + id);
+    const isExp = card.classList.contains('expanded');
+    card.classList.toggle('expanded');
+    icon.textContent = isExp ? '+' : '−';
+  }
+
+  const sunIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2.25a.75.75 0 01.75.75v2.25a.75.75 0 01-1.5 0V3a.75.75 0 01.75-.75zM7.5 12a4.5 4.5 0 119 0 4.5 4.5 0 01-9 0zM18.894 6.166a.75.75 0 00-1.06-1.06l-1.591 1.59a.75.75 0 101.06 1.061l1.591-1.59zM21.75 12a.75.75 0 01-.75.75h-2.25a.75.75 0 010-1.5H21a.75.75 0 01.75.75zM17.834 18.894a.75.75 0 001.06-1.06l-1.59-1.591a.75.75 0 10-1.061 1.06l1.59 1.591zM12 18.75a.75.75 0 01.75.75V21a.75.75 0 01-1.5 0v-2.25a.75.75 0 01.75-.75zM6.166 18.894a.75.75 0 001.06 1.06l1.59-1.591a.75.75 0 10-1.06-1.061l-1.591 1.59zM4.5 12a.75.75 0 01-.75.75H1.5a.75.75 0 010-1.5h2.25a.75.75 0 01.75.75zM6.166 5.106a.75.75 0 00-1.06 1.06l1.591 1.59a.75.75 0 101.06-1.061l-1.59-1.59z" /></svg>`;
+  const moonIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.528 1.718a.75.75 0 01.162.819A8.97 8.97 0 009 6a9 9 0 009 9 8.97 8.97 0 003.463-.69.75.75 0 01.981.98 10.503 10.503 0 01-9.694 6.46c-5.799 0-10.5-4.701-10.5-10.5 0-4.368 2.667-8.112 6.46-9.694a.75.75 0 01.818.162z" /></svg>`;
+
+  function toggleTheme() {
+    const root = document.documentElement;
+    const isLight = root.getAttribute('data-theme') === 'light';
+    const newTheme = isLight ? 'dark' : 'light';
+    root.setAttribute('data-theme', newTheme);
+    
+    const btn = document.getElementById('theme-toggle');
+    btn.innerHTML = newTheme === 'light' ? moonIcon : sunIcon;
+  }
+
+  renderGrid(destinations);
+</script>
+</body>
+</html>
